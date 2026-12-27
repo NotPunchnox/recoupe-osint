@@ -7,7 +7,7 @@ export const maxDuration = 120;
 
 // Streaming search: emits newline-delimited JSON events as the investigation
 // runs, so the client can render results live and show a progress bar.
-// Events: seeds | progress | group | variant | analysis | done | error.
+// Events: seeds | progress | group | variant | variant-link | analysis | done | error.
 export async function GET(request) {
   const opts = parseSearchParams(new URL(request.url).searchParams);
   const encoder = new TextEncoder();

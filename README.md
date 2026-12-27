@@ -126,6 +126,20 @@ comme cohérent. Les adresses `noreply` sont ignorées. Un même pseudo peut
 appartenir à plusieurs personnes : une valeur vue sur une seule plateforme
 reste « possible » ou « faible ».
 
+### Comptes liés dans les bios
+
+Recoupe suit les liens que les gens mettent eux-mêmes dans leurs profils
+(`lib/linked-accounts.js`) : adresses et mentions dans la bio (`insta: @x`,
+`alt: @y`), comptes sociaux déclarés sur GitHub, preuves Keybase, pages Linktree,
+about.me, Carrd… Chaque compte cité est vérifié si la plateforme a une API, puis
+sa bio est lue à son tour (2 niveaux, 25 comptes max).
+
+Chaque résultat indique quel profil le cite. Un lien réciproque donne une confiance
+haute ; un lien à sens unique reste en confiance moyenne, car on peut citer un ami
+ou un projet. Instagram, X ou TikTok ne sont pas vérifiables automatiquement, et le
+résultat le signale. Un `@nom` isolé est ignoré s'il ne ressemble pas au pseudo. Un
+pseudo similaire relié à un compte trouvé est marqué comme tel.
+
 ### Croisement des sources (score 0–100)
 
 À la fin de chaque recherche (`lib/correlate.js`), chaque résultat reçoit un score

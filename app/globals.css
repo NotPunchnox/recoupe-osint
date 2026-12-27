@@ -1567,3 +1567,8 @@ a:hover {
 .identity-kind { color: var(--subtext); font-size: 12px; }
 .identity-src { color: var(--muted); font-size: 12px; }
 .identity-note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+
+.variant-linked {
+  color: #a6e3a1;
+  font-size: 0.85em;
+}

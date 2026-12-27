@@ -7,6 +7,7 @@ import { leadFromUrl, extractIdentifiers, makeProfile } from "../lib/profile.js"
 import { dHashFromPixels, hamming } from "../lib/avatars.js";
 import { correlate } from "../lib/correlate.js";
 import { placesOf } from "../lib/geo.js";
+import { citedAccounts, similarHandles, hubUrls, hubLinks, sameAccount, variantEvidence } from "../lib/linked-accounts.js";
 import { categoryOf } from "../lib/categories.js";
 import { parseStealers, parseDomain, lookupFor } from "../lib/connectors/hudsonrock.js";
 import { parseHostSearch, parseReverseIp } from "../lib/connectors/hackertarget.js";
@@ -273,4 +274,53 @@ test("new sources land in the right category", () => {
   assert.equal(categoryOf("Fuites du site (HIBP)"), "breach");
   assert.equal(categoryOf("Sous-domaines & IP (HackerTarget)"), "host");
   assert.equal(categoryOf("Hacker News"), "account");
+});
+
+const cites = (bio, extra = {}) =>
+  citedAccounts(makeProfile({ bio, ...extra }), { platform: "GitHub", handle: "punchnox" }).map(
+    (c) => `${c.platform}:${c.handle}:${c.how}`
+  );
+
+test("citedAccounts reads links and labelled mentions, same handle included", () => {
+  assert.deepEqual(cites("see github.com/other and https://x.com/punchnox."), ["GitHub:other:lien", "X / Twitter:punchnox:lien"]);
+  assert.deepEqual(cites("insta: @bob.b | tiktok: bobby"), ["Instagram:bob.b:mention", "TikTok:bobby:mention"]);
+  assert.deepEqual(cites("alt: @zed99"), ["GitHub:zed99:mention"]);
+  assert.deepEqual(cites("also @notpunchnox"), ["GitHub:notpunchnox:mention"]);
+  assert.deepEqual(cites("", { links: ["https://bsky.app/profile/bob.com"] }), ["Bluesky:bob.com:lien"]);
+});
+
+test("citedAccounts ignores employers, repositories, emails and itself", () => {
+  for (const bio of [
+    "Engineer @microsoft", "main dev of @facebook", "github: open source fan",
+    "https://github.com/facebook/react", "https://reddit.com/r/linux", "https://linkedin.com/company/acme",
+    "bob@instagram.com", "https://github.com/punchnox", "https://x.com/i/status/12",
+  ]) assert.deepEqual(cites(bio), [], bio);
+});
+
+test("similarHandles and sameAccount", () => {
+  assert.ok(similarHandles("punchnox", "NotPunch_nox1"));
+  assert.ok(similarHandles("NotPunchnox", "punchnox5827"));
+  assert.ok(!similarHandles("punchnox", "octocat"));
+  assert.ok(!similarHandles("bob", "bobsleigh"));
+  assert.ok(sameAccount({ platform: "X / Twitter", handle: "A" }, { platform: "Twitter", handle: "a" }));
+  assert.ok(!sameAccount({ platform: "Mastodon (a.org)", handle: "a" }, { platform: "Mastodon (b.org)", handle: "a" }));
+});
+
+test("only known link-in-bio hosts are followed; their own accounts are dropped", () => {
+  assert.deepEqual(
+    hubUrls({ bio: "linktr.ee/bob http://169.254.169.254/x", links: ["https://evil-linktr.ee.attacker.com/a"] }),
+    ["https://linktr.ee/bob"]
+  );
+  assert.deepEqual(
+    hubLinks('{"url":"https:\\/\\/instagram.com\\/bob"} <a href="https://instagram.com/linktr.ee">', "https://linktr.ee/bob"),
+    ["https://instagram.com/bob"]
+  );
+});
+
+test("variantEvidence ties a similar username to a citing account", () => {
+  const results = [{ account: { platform: "GitHub", handle: "punchnox" }, profile: { bio: "https://gitlab.com/notpunchnox" } }];
+  assert.equal(variantEvidence({ variant: "notpunchnox", platforms: [{ label: "GitLab" }] }, results), "cité par GitHub (punchnox)");
+  assert.equal(variantEvidence({ variant: "punchnoxx", platforms: [{ label: "GitLab" }] }, results), null);
+  const back = [{ label: "Dev.to", profile: { links: ["https://github.com/punchnox"] } }];
+  assert.equal(variantEvidence({ variant: "punchnox1", platforms: back }, results), "Dev.to (punchnox1) renvoie vers GitHub (punchnox)");
 });

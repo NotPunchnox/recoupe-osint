@@ -55,7 +55,7 @@ const EXAMPLES = [
 
 const CAPABILITIES = [
   { icon: "[@]", title: "email", desc: "Holehe, Gravatar, fuites (HIBP + XposedOrNot), infostealers (Hudson Rock), fournisseur (MX), GitHub." },
-  { icon: "[~]", title: "username", desc: "Maigret (~300 sites), présence vérifiée (17) + Sherlock (10), pseudos similaires, GitHub, Reddit, HN." },
+  { icon: "[~]", title: "username", desc: "Maigret (~300 sites), présence vérifiée (17) + Sherlock (10), pseudos similaires, comptes liés dans les bios, GitHub, Reddit, HN." },
   { icon: "[//]", title: "domaine", desc: "DNS, RDAP/WHOIS, crt.sh, Cert Spotter, HackerTarget, urlscan, Shodan, Wayback, fuites du site, métadonnées du site." },
   { icon: "[#]", title: "téléphone", desc: "indicatif pays, type de ligne (FR) + pivots PhoneInfoga / Epieos." },
   { icon: "[::]", title: "ip / réseau", desc: "scan de ports & services nmap (actif, sur autorisation)." },
@@ -128,6 +128,7 @@ function renderSeedSections(seedsArr, multi, onSearch, newKeys) {
                       {p.label}
                     </a>
                   ))}
+                  {v.linked ? <span className="variant-linked">✓ {v.linked}</span> : null}
                 </span>
               </div>
             ))}
@@ -367,6 +368,20 @@ export default function Home() {
               prev.map((s, idx) =>
                 idx === ev.seedIndex
                   ? { ...s, variants: [...s.variants, ev.variant] }
+                  : s
+              )
+            );
+            break;
+          case "variant-link":
+            setLiveSeeds((prev) =>
+              prev.map((s, idx) =>
+                idx === ev.seedIndex
+                  ? {
+                      ...s,
+                      variants: s.variants.map((v) =>
+                        v.variant === ev.variant ? { ...v, linked: ev.linked } : v
+                      ),
+                    }
                   : s
               )
             );
