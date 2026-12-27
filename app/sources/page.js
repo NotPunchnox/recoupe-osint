@@ -2,7 +2,7 @@ import SiteHeader from "@/components/SiteHeader.js";
 import { connectors } from "@/lib/connectors/index.js";
 import { CATEGORIES, categoryOf } from "@/lib/categories.js";
 
-export const metadata = { title: "Searcher — sources" };
+export const metadata = { title: "Recoupe — sources" };
 
 const KIND_LABEL = {
   email: "email",
@@ -33,7 +33,7 @@ export default function SourcesPage() {
         </div>
         <div className="stat">
           <strong>0</strong>
-          <span>donnée de fuite</span>
+          <span>identifiant divulgué</span>
         </div>
         <div className="stat">
           <strong>100%</strong>

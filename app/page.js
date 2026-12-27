@@ -54,9 +54,9 @@ const EXAMPLES = [
 ];
 
 const CAPABILITIES = [
-  { icon: "[@]", title: "email", desc: "Holehe, Gravatar, fuites (HIBP + XposedOrNot), fournisseur (MX), GitHub." },
+  { icon: "[@]", title: "email", desc: "Holehe, Gravatar, fuites (HIBP + XposedOrNot), infostealers (Hudson Rock), fournisseur (MX), GitHub." },
   { icon: "[~]", title: "username", desc: "Maigret (~300 sites), présence vérifiée (17) + Sherlock (10), pseudos similaires, GitHub, Reddit, HN." },
-  { icon: "[//]", title: "domaine", desc: "DNS, RDAP/WHOIS, crt.sh, Shodan, Wayback, métadonnées du site." },
+  { icon: "[//]", title: "domaine", desc: "DNS, RDAP/WHOIS, crt.sh, Cert Spotter, HackerTarget, urlscan, Shodan, Wayback, fuites du site, métadonnées du site." },
   { icon: "[#]", title: "téléphone", desc: "indicatif pays, type de ligne (FR) + pivots PhoneInfoga / Epieos." },
   { icon: "[::]", title: "ip / réseau", desc: "scan de ports & services nmap (actif, sur autorisation)." },
   { icon: "[»]", title: "nom / personne", desc: "INPI/RNE, décès INSEE (matchID), Wikidata, Wikipedia, ORCID, pseudos dérivés du nom ; affine avec code postal, ville, employeur." },

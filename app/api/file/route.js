@@ -53,7 +53,7 @@ export async function GET(request) {
       res = await fetch(url, {
         redirect: "manual",
         signal: AbortSignal.timeout(15000),
-        headers: { "User-Agent": "Searcher-OSINT-Educational/0.1 (public-sources-only)" },
+        headers: { "User-Agent": "Recoupe-OSINT-Educational/0.1 (public-sources-only)" },
       });
       const loc = res.headers.get("location");
       if (res.status >= 300 && res.status < 400 && loc) {

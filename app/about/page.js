@@ -1,6 +1,6 @@
 import SiteHeader from "@/components/SiteHeader.js";
 
-export const metadata = { title: "Searcher — à propos" };
+export const metadata = { title: "Recoupe — à propos" };
 
 export default function AboutPage() {
   return (
@@ -11,13 +11,13 @@ export default function AboutPage() {
 
       <div className="prose">
         <p>
-          <strong>Searcher</strong> est un outil OSINT éducatif. Il agrège des
+          <strong>Recoupe</strong> est un outil OSINT éducatif. Il agrège des
           informations <strong>publiques</strong> sur un email, un pseudo, un
           domaine, une IP, un téléphone ou un nom, et relie les résultats dans
           une seule toile explorable.
         </p>
 
-        <h2>Ce que fait Searcher</h2>
+        <h2>Ce que fait Recoupe</h2>
         <ul>
           <li>Interroge des API officielles et des données ouvertes.</li>
           <li>
@@ -34,7 +34,7 @@ export default function AboutPage() {
           </li>
         </ul>
 
-        <h2>Ce que Searcher ne fait pas</h2>
+        <h2>Ce que Recoupe ne fait pas</h2>
         <ul>
           <li>
             Aucune donnée issue de fuites n&apos;est hébergée, affichée ou liée
@@ -61,7 +61,7 @@ export default function AboutPage() {
         <p>
           L&apos;historique des recherches est stocké dans le{" "}
           <code>localStorage</code> de votre navigateur, sur cet appareil
-          uniquement. Rien n&apos;est envoyé à un serveur Searcher ; videz-le à
+          uniquement. Rien n&apos;est envoyé à un serveur Recoupe ; videz-le à
           tout moment depuis la page historique.
         </p>
       </div>

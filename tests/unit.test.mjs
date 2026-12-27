@@ -7,6 +7,10 @@ import { leadFromUrl, extractIdentifiers, makeProfile } from "../lib/profile.js"
 import { dHashFromPixels, hamming } from "../lib/avatars.js";
 import { correlate } from "../lib/correlate.js";
 import { placesOf } from "../lib/geo.js";
+import { categoryOf } from "../lib/categories.js";
+import { parseStealers, parseDomain, lookupFor } from "../lib/connectors/hudsonrock.js";
+import { parseHostSearch, parseReverseIp } from "../lib/connectors/hackertarget.js";
+import { parseIssuances } from "../lib/connectors/certspotter.js";
 
 test("matchesName requires every word, any order, accent-insensitive", () => {
   assert.ok(matchesName("Jean Dupont", "DUPONT Jean Marcel"));
@@ -230,4 +234,43 @@ test("deriveHandlePatterns: both orders, separators, initials, compound names", 
   assert.ok(!tour.some((x) => x.startsWith("mariedela.")));
   assert.ok(deriveHandles("Hélène Lefèvre").includes("helene.lefevre"));
   assert.ok(deriveHandles("Jean-Pierre Marie Dupont Durand").length <= 30);
+});
+
+test("hudsonrock keeps exposure metadata only, never credentials or identity", () => {
+  const data = {
+    stealers: [{
+      total_corporate_services: 3, total_user_services: 237,
+      date_compromised: "2026-01-02T03:04:05.000Z", stealer_family: "Lumma",
+      computer_name: "PC (SecretName)", operating_system: "Windows 11", ip: "41.186.***.*",
+      malware_path: "C:/Users/SecretName/x.exe",
+      top_passwords: ["K***secretpw"], top_logins: ["s***@secretlogin.com"],
+    }],
+  };
+  const [r] = parseStealers(data, "email");
+  assert.equal(r.fields.malware, "Lumma");
+  assert.equal(r.confidence, "high");
+  assert.doesNotMatch(JSON.stringify(r), /secret|41\.186/i);
+  assert.equal(parseStealers(data, "username")[0].confidence, "low");
+  assert.deepEqual(parseStealers({ stealers: [] }, "email"), []);
+  assert.deepEqual(parseDomain({ total: 0 }, "a.com"), []);
+  assert.equal(lookupFor({ email: "a@b.com", username: "a" }).type, "email");
+});
+
+test("subdomain parsers reject foreign hosts and quota messages", () => {
+  assert.deepEqual(
+    parseHostSearch("www.a.com,1.2.3.4\nevila.com,1.2.3.4\nAPI count exceeded", "a.com"),
+    [["www.a.com", "1.2.3.4"]]
+  );
+  assert.deepEqual(parseReverseIp("API count exceeded - Increase Quota"), []);
+  assert.deepEqual(
+    parseIssuances([{ dns_names: ["*.a.com", "x.a.com", "nota.com"] }], "a.com"),
+    ["a.com", "x.a.com"]
+  );
+});
+
+test("new sources land in the right category", () => {
+  assert.equal(categoryOf("Infostealers (Hudson Rock)"), "breach");
+  assert.equal(categoryOf("Fuites du site (HIBP)"), "breach");
+  assert.equal(categoryOf("Sous-domaines & IP (HackerTarget)"), "host");
+  assert.equal(categoryOf("Hacker News"), "account");
 });

@@ -1,8 +1,10 @@
-# Searcher — moteur OSINT éducatif
+# Recoupe : moteur OSINT éducatif
 
 Un moteur de recherche OSINT **à but éducatif** qui interroge uniquement des
-**sources publiques et légales** : API officielles et données ouvertes. Aucune
-donnée issue de fuites, aucun contournement de restriction d'accès.
+**sources publiques et légales** : API officielles et données ouvertes. Les
+services de notification de fuites signalent une exposition, mais aucun mot de
+passe ni contenu de fuite n'est affiché. Aucun contournement de restriction
+d'accès.
 
 Stack : **Next.js (App Router)** + routes API en JavaScript. Déployable sur
 **Vercel** en un clic.
@@ -21,6 +23,11 @@ Stack : **Next.js (App Router)** + routes API en JavaScript. Déployable sur
 | DNS (Cloudflare DoH) | domaine | public |
 | Wayback Machine | domaine | API Internet Archive |
 | Shodan InternetDB | domaine | endpoint gratuit sans clé |
+| Infostealers (Hudson Rock) | email, username, domaine, IP | API gratuite sans clé |
+| Fuites du site (HIBP) | domaine | catalogue public sans clé |
+| urlscan.io | domaine, IP | recherche publique sans clé |
+| Cert Spotter | domaine | API sans clé (quota horaire) |
+| HackerTarget | domaine, IP | API sans clé (quota journalier) |
 | Hacker News | username | API officielle |
 | Reddit | username | API publique |
 | Wikidata | nom | API officielle |
@@ -33,6 +40,10 @@ Stack : **Next.js (App Router)** + routes API en JavaScript. Déployable sur
 
 Le connecteur de présence couvre : GitLab, Keybase, Dev.to, Chess.com,
 Mastodon, Lichess, npm, Docker Hub, Codewars.
+
+Hudson Rock renvoie aussi des mots de passe et logins partiellement masqués, le nom
+du poste et son IP : le connecteur les écarte. Pour un pseudo ou une IP, le résultat
+reste en confiance basse, car plusieurs personnes peuvent partager l'identifiant.
 
 ### Graphe interactif + Deep search
 
@@ -184,7 +195,7 @@ Puis ouvrir http://localhost:3000.
 
 - `GITHUB_TOKEN` — monte la limite de 60 à 5000 req/h (aucun scope requis).
 - `HIBP_API_KEY` — active le connecteur HaveIBeenPwned (API payante).
-- `SEARCHER_CONTACT` — URL ou adresse ajoutée au User-Agent ; Wikimedia limite
+- `RECOUPE_CONTACT` — URL ou adresse ajoutée au User-Agent ; Wikimedia limite
   fortement les clients qui ne s'identifient pas.
 - `FETCH_CACHE_TTL_MS` (défaut 10 min) et `FETCH_PER_HOST` (défaut 6) — cache des
   réponses et requêtes simultanées par site (`safeFetch`, retry auto sur HTTP 429).
